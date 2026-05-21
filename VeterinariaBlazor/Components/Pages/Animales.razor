@@ -1,0 +1,231 @@
+﻿@page "/animales"
+@rendermode InteractiveServer
+
+@using VeterinariaBlazor.Models
+@using VeterinariaBlazor.Services
+@inject AnimalJsonService AnimalService
+
+<h3>Registro de Animales</h3>
+
+<EditForm Model="formulario" OnValidSubmit="RegistrarAnimal">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-3">
+        <label>Tipo de animal</label>
+        <InputSelect class="form-control" @bind-Value="formulario.TipoAnimal">
+            <option value="">Seleccione un tipo</option>
+            <option value="Perro">Perro</option>
+            <option value="Gato">Gato</option>
+            <option value="Ave">Ave</option>
+        </InputSelect>
+        <ValidationMessage For="@(() => formulario.TipoAnimal)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Nombre</label>
+        <InputText class="form-control" @bind-Value="formulario.Nombre" />
+        <ValidationMessage For="@(() => formulario.Nombre)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Edad en años</label>
+        <InputNumber class="form-control" @bind-Value="formulario.Edad" />
+        <ValidationMessage For="@(() => formulario.Edad)" />
+    </div>
+
+    <div class="mb-3">
+        <label>Altura en centímetros</label>
+        <InputNumber class="form-control" @bind-Value="formulario.Altura" />
+        <ValidationMessage For="@(() => formulario.Altura)" />
+    </div>
+
+    @if (formulario.TipoAnimal == "Perro")
+    {
+        <h5>Datos específicos del perro</h5>
+
+        <div class="mb-3">
+            <label>Raza</label>
+            <InputText class="form-control" @bind-Value="formulario.Raza" />
+            <ValidationMessage For="@(() => formulario.Raza)" />
+        </div>
+
+        <div class="mb-3">
+            <label>Tamaño</label>
+            <InputSelect class="form-control" @bind-Value="formulario.Tamano">
+                <option value="">Seleccione tamaño</option>
+                <option value="Pequeño">Pequeño</option>
+                <option value="Mediano">Mediano</option>
+                <option value="Grande">Grande</option>
+            </InputSelect>
+            <ValidationMessage For="@(() => formulario.Tamano)" />
+        </div>
+    }
+
+    @if (formulario.TipoAnimal == "Gato")
+    {
+        <h5>Datos específicos del gato</h5>
+
+        <div class="mb-3">
+            <label>Pelaje</label>
+            <InputSelect class="form-control" @bind-Value="formulario.Pelaje">
+                <option value="">Seleccione pelaje</option>
+                <option value="Corto">Corto</option>
+                <option value="Largo">Largo</option>
+                <option value="Sin pelo">Sin pelo</option>
+            </InputSelect>
+            <ValidationMessage For="@(() => formulario.Pelaje)" />
+        </div>
+
+        <div class="mb-3">
+            <label>
+                <InputCheckbox @bind-Value="formulario.EsDomestico" />
+                Es doméstico
+            </label>
+        </div>
+    }
+
+    @if (formulario.TipoAnimal == "Ave")
+    {
+        <h5>Datos específicos del ave</h5>
+
+        <div class="mb-3">
+            <label>Tipo de pico</label>
+            <InputSelect class="form-control" @bind-Value="formulario.TipoPico">
+                <option value="">Seleccione tipo de pico</option>
+                <option value="Gancho">Gancho</option>
+                <option value="Recto">Recto</option>
+                <option value="Filtrador">Filtrador</option>
+            </InputSelect>
+            <ValidationMessage For="@(() => formulario.TipoPico)" />
+        </div>
+
+        <div class="mb-3">
+            <label>
+                <InputCheckbox @bind-Value="formulario.Vuela" />
+                Vuela
+            </label>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary">Registrar animal</button>
+</EditForm>
+
+<hr />
+
+<h4>Animales registrados</h4>
+
+<p>
+    <strong>Total de animales registrados:</strong> @animales.Count
+</p>
+
+@if (animales.Count == 0)
+{
+    <p>No hay animales registrados.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Especie</th>
+                <th>Edad</th>
+                <th>Altura</th>
+                <th>Datos específicos</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (Animal animal in animales)
+            {
+                <tr>
+                    <td>@animal.Nombre</td>
+                    <td>@animal.Especie</td>
+                    <td>@animal.Edad años</td>
+                    <td>@animal.Altura cm</td>
+                    <td>@ObtenerDatosEspecificos(animal)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private AnimalFormulario formulario = new AnimalFormulario();
+    private List<Animal> animales = new List<Animal>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        animales = await AnimalService.ObtenerAnimalesAsync();
+    }
+
+    private async Task RegistrarAnimal()
+    {
+        Animal nuevoAnimal;
+
+        if (formulario.TipoAnimal == "Perro")
+        {
+            nuevoAnimal = new Perro
+            {
+                Nombre = formulario.Nombre,
+                Especie = "Perro",
+                Edad = formulario.Edad,
+                Altura = formulario.Altura,
+                Raza = formulario.Raza,
+                Tamano = formulario.Tamano
+            };
+        }
+        else if (formulario.TipoAnimal == "Gato")
+        {
+            nuevoAnimal = new Gato
+            {
+                Nombre = formulario.Nombre,
+                Especie = "Gato",
+                Edad = formulario.Edad,
+                Altura = formulario.Altura,
+                Pelaje = formulario.Pelaje,
+                EsDomestico = formulario.EsDomestico
+            };
+        }
+        else
+        {
+            nuevoAnimal = new Ave
+            {
+                Nombre = formulario.Nombre,
+                Especie = "Ave",
+                Edad = formulario.Edad,
+                Altura = formulario.Altura,
+                TipoPico = formulario.TipoPico,
+                Vuela = formulario.Vuela
+            };
+        }
+
+        animales.Add(nuevoAnimal);
+
+        await AnimalService.GuardarAnimalesAsync(animales);
+
+        formulario = new AnimalFormulario();
+    }
+
+    private string ObtenerDatosEspecificos(Animal animal)
+    {
+        if (animal is Perro perro)
+        {
+            return $"Raza: {perro.Raza}, Tamaño: {perro.Tamano}";
+        }
+
+        if (animal is Gato gato)
+        {
+            string domestico = gato.EsDomestico ? "Sí" : "No";
+            return $"Pelaje: {gato.Pelaje}, Doméstico: {domestico}";
+        }
+
+        if (animal is Ave ave)
+        {
+            string vuela = ave.Vuela ? "Sí" : "No";
+            return $"Tipo de pico: {ave.TipoPico}, Vuela: {vuela}";
+        }
+
+        return "";
+    }
+}

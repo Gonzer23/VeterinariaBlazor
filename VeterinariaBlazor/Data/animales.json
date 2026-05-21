@@ -1,0 +1,20 @@
+[
+  {
+    "$tipo": "Perro",
+    "Raza": "Golden Retriver",
+    "Tamano": "Grande",
+    "Nombre": "Willy",
+    "Especie": "Perro",
+    "Edad": 5,
+    "Altura": 150
+  },
+  {
+    "$tipo": "Gato",
+    "Pelaje": "Corto",
+    "EsDomestico": true,
+    "Nombre": "Bigotes",
+    "Especie": "Gato",
+    "Edad": 5,
+    "Altura": 70
+  }
+]
